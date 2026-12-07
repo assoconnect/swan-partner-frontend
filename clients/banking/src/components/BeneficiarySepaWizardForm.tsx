@@ -58,7 +58,6 @@ type Props = {
 export const BeneficiarySepaWizardForm = ({
   mode,
   accountCountry,
-  accountId,
   submitting = false,
   initialBeneficiary,
   saveCheckboxVisible,

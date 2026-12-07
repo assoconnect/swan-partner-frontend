@@ -408,10 +408,6 @@
       "ExportFailedStatusInfo",
       "ExportRunningStatusInfo"
     ],
-    "ThreeDsStatusInfo": [
-      "FailedThreeDs",
-      "SuccessfulThreeDs"
-    ],
     "FeeCreditor": [
       "FeeInCreditor",
       "FeeOutCreditor"
@@ -595,6 +591,12 @@
       "WebhookSubscriptionBrokenStatusInfo",
       "WebhookSubscriptionDisabledStatusInfo",
       "WebhookSubscriptionEnabledStatusInfo"
+    ],
+    "AccountStatementStatusInfo": [
+      "PendingStatusInfo",
+      "GeneratedStatusInfo",
+      "FailedStatusInfo",
+      "VoidedStatusInfo"
     ]
   }
 }

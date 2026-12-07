@@ -7193,8 +7193,8 @@ input GenerateAccountStatementInput {
   """language to generate the statement in (default to account's language)"""
   language: AccountLanguage
 
-  """Type of statement to generate"""
-  statementType: StatementType = PDF
+    """Format of the statement"""
+  format: AccountStatementFormat
 }
 
 input GenerateCapitalDepositDocumentUploadUrlInput {
@@ -10932,7 +10932,7 @@ type MerchantProfile {
   ): MerchantPaymentConnection
 
   """Url of the merchant's website"""
-  merchantWebsite: String
+  merchantWebsiteUrl: String
 
   """
   The type of payments accepted by the merchant. Can be OneOff (no returning payers in general), Recurrent (returning payers), or a mix of both OneOffAndRecurrent.
@@ -15134,7 +15134,7 @@ input RequestMerchantProfileInput {
   merchantName: String!
 
   """Url of the merchant's website"""
-  merchantWebsite: URL
+  merchantWebsiteUrl: URL
 
   """
   The type of payments accepted by the merchant. Can be OneOff (no returning payers in general), Recurrent (returning payers), or a mix of both OneOffAndRecurrent.
@@ -15197,7 +15197,7 @@ type RequestMerchantProfileUpdate {
   merchantProfileId: ID!
 
   """Url of the merchant's website"""
-  merchantWebsite: String
+  merchantWebsiteUrl: String
 
   """
   The type of payments accepted by the merchant. Can be OneOff (no returning payers in general), Recurrent (returning payers), or a mix of both OneOffAndRecurrent.
@@ -15277,7 +15277,7 @@ input RequestMerchantProfileUpdateInput {
   Url of the merchant's website.
   Use '' to delete the field. Don't add the field to the mutation if you want to keep the existing value.
   """
-  merchantWebsite: String
+  merchantWebsiteUrl: String
 
   """
   The type of payments accepted by the merchant. Can be OneOff (no returning payers in general), Recurrent (returning payers), or a mix of both OneOffAndRecurrent.
@@ -17063,7 +17063,10 @@ type Statement {
   closingDate: DateTime!
 
   """status of the statement"""
-  status: StatementStatus!
+  status: StatementStatus! @deprecated(reason: "Use statusInfo instead")
+
+  """Status information of the statement"""
+  statusInfo: AccountStatementStatusInfo!
 
   """period of statement (either custom or monthly)"""
   period: StatementPeriod
@@ -17078,7 +17081,10 @@ type Statement {
   fees: Amount!
 
   """type of statements (ex: PDF)"""
-  type: [StatementInfo]!
+  type: [StatementInfo]! @deprecated(reason: "Use format instead")
+
+  """Format of the statement"""
+  format: AccountStatementFormat!
 
   """created date"""
   createdAt: DateTime!
@@ -20709,4 +20715,46 @@ type WrongValueProvidedRejection implements Rejection {
   message: String!
   valueProvided: String!
   parameterName: String!
+}
+interface AccountStatementStatusInfo {
+  """status of the Statement"""
+  status: AccountStatementStatus!
+}
+
+type PendingStatusInfo implements AccountStatementStatusInfo {
+  """status of the statement"""
+  status: AccountStatementStatus!
+}
+
+type GeneratedStatusInfo implements AccountStatementStatusInfo {
+  """status of the statement"""
+  status: AccountStatementStatus!
+
+  """Public url on which the file can be accessed"""
+  url: URL!
+}
+
+type FailedStatusInfo implements AccountStatementStatusInfo {
+  """status of the statement"""
+  status: AccountStatementStatus!
+}
+
+type VoidedStatusInfo implements AccountStatementStatusInfo {
+  """status of the statement"""
+  status: AccountStatementStatus!
+
+  """Public url on which the voided file can be accessed"""
+  url: URL!
+}
+
+enum AccountStatementStatus {
+  Failed
+  Pending
+  Voided
+  Generated
+}
+
+enum AccountStatementFormat {
+  PDF
+  CSV
 }

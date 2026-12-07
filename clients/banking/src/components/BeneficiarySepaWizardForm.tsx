@@ -21,7 +21,6 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { P, match } from "ts-pattern";
 import {
   AccountCountry,
-  GetBeneficiaryVerificationDocument,
   GetIbanValidationDocument,
 } from "../graphql/partner";
 import { t } from "../utils/i18n";
@@ -59,7 +58,6 @@ type Props = {
 export const BeneficiarySepaWizardForm = ({
   mode,
   accountCountry,
-  accountId,
   submitting = false,
   initialBeneficiary,
   saveCheckboxVisible,
@@ -73,12 +71,7 @@ export const BeneficiarySepaWizardForm = ({
   const [ibanVerification, { query: queryIbanVerification, reset: resetIbanVerification }] =
     useDeferredQuery(GetIbanValidationDocument, { debounce: 500 });
 
-  const [
-    beneficiaryVerification,
-    { query: queryBeneficiaryVerification, reset: resetBeneficiaryVerification },
-  ] = useDeferredQuery(GetBeneficiaryVerificationDocument, { debounce: 500 });
-
-  const { Field, listenFields, submitForm, FieldsListener, setFieldValue } = useForm({
+  const { Field, listenFields, submitForm } = useForm({
     name: {
       initialValue: initialBeneficiary?.name ?? "",
       validate: validateBeneficiaryName,
@@ -103,7 +96,6 @@ export const BeneficiarySepaWizardForm = ({
         }
       } else {
         resetIbanVerification();
-        resetBeneficiaryVerification();
       }
     });
   }, [
@@ -111,36 +103,6 @@ export const BeneficiarySepaWizardForm = ({
     listenFields,
     queryIbanVerification,
     resetIbanVerification,
-    resetBeneficiaryVerification,
-  ]);
-
-  useEffect(() => {
-    return listenFields(["iban", "name"], ({ iban, name }) => {
-      if (iban.valid) {
-        const isTransferFromDutchAccountToDutchIBAN =
-          accountCountry === "NLD" && iban.value.startsWith("NL");
-
-        if (isTransferFromDutchAccountToDutchIBAN) {
-          queryBeneficiaryVerification({
-            input: {
-              debtorAccountId: accountId,
-              iban: electronicFormat(iban.value),
-              name: name.value,
-            },
-          });
-        }
-      } else {
-        resetIbanVerification();
-        resetBeneficiaryVerification();
-      }
-    });
-  }, [
-    accountCountry,
-    accountId,
-    listenFields,
-    queryBeneficiaryVerification,
-    resetIbanVerification,
-    resetBeneficiaryVerification,
   ]);
 
   const handleOnPressSubmit = () => {
@@ -155,18 +117,12 @@ export const BeneficiarySepaWizardForm = ({
 
   return (
     <>
-      <FieldsListener names={["name"]}>
-        {({ name: beneficiaryName }) => (
           <Tile
             style={animations.fadeAndSlideInFromBottom.enter}
             footer={match({
-              beneficiaryVerification: beneficiaryVerification.mapOk(
-                query => query.beneficiaryVerification,
-              ),
               ibanVerification: ibanVerification.mapOk(query => query.ibanValidation),
             })
               .with(
-                { beneficiaryVerification: AsyncData.P.Loading },
                 { ibanVerification: AsyncData.P.Loading },
                 () => (
                   <Box alignItems="center" justifyContent="center" style={styles.loaderBox}>
@@ -201,101 +157,6 @@ export const BeneficiarySepaWizardForm = ({
                   </LakeAlert>
                 ),
               )
-              .with(
-                {
-                  beneficiaryVerification: AsyncData.P.Done(
-                    Result.P.Ok({ __typename: "BeneficiaryMatch" }),
-                  ),
-                },
-                () => (
-                  <LakeAlert
-                    anchored={true}
-                    variant="success"
-                    title={t("transfer.new.beneficiaryVerification.beneficiaryMatch")}
-                  />
-                ),
-              )
-              .with(
-                {
-                  beneficiaryVerification: AsyncData.P.Done(
-                    Result.P.Ok(
-                      P.union(
-                        { __typename: "InvalidBeneficiaryVerification" },
-                        { __typename: "BeneficiaryMismatch", accountStatus: "Inactive" },
-                      ),
-                    ),
-                  ),
-                },
-                () => (
-                  <LakeAlert
-                    anchored={true}
-                    variant="warning"
-                    title={t("transfer.new.beneficiaryVerification.invalidBeneficiary", {
-                      name: beneficiaryName.value,
-                    })}
-                  >
-                    {t("transfer.new.beneficiaryVerification.invalidBeneficiary.description")}
-                  </LakeAlert>
-                ),
-              )
-              .with(
-                {
-                  beneficiaryVerification: AsyncData.P.Done(
-                    Result.P.Ok({
-                      __typename: P.union("BeneficiaryMismatch", "BeneficiaryTypo"),
-                      nameSuggestion: P.select(P.nonNullable),
-                    }),
-                  ),
-                },
-                nameSuggestion => (
-                  <LakeAlert
-                    anchored={true}
-                    variant="warning"
-                    title={t("transfer.new.beneficiaryVerification.mismatchOrTypo.withSuggestion", {
-                      nameSuggestion,
-                    })}
-                  >
-                    <LakeText>
-                      {t(
-                        "transfer.new.beneficiaryVerification.mismatchOrTypo.withSuggestion.description",
-                      )}
-                    </LakeText>
-
-                    <Space height={12} />
-
-                    <Box alignItems="start">
-                      <LakeButton
-                        mode="secondary"
-                        icon="edit-filled"
-                        onPress={() =>
-                          setFieldValue("name", nameSuggestion.replaceAll(/[^a-zA-Z ]/g, ""))
-                        }
-                      >
-                        {t(
-                          "transfer.new.beneficiaryVerification.mismatchOrTypo.withSuggestion.updateButton",
-                        )}
-                      </LakeButton>
-                    </Box>
-                  </LakeAlert>
-                ),
-              )
-              .with(
-                {
-                  beneficiaryVerification: AsyncData.P.Done(
-                    Result.P.Ok({ __typename: P.union("BeneficiaryMismatch", "BeneficiaryTypo") }),
-                  ),
-                },
-                () => (
-                  <LakeAlert
-                    anchored={true}
-                    variant="error"
-                    title={t(
-                      "transfer.new.beneficiaryVerification.mismatchOrTypo.withoutSuggestion",
-                      { name: beneficiaryName.value },
-                    )}
-                  />
-                ),
-              )
               .otherwise(() => null)}
           >
             <LakeLabel
@@ -303,14 +164,6 @@ export const BeneficiarySepaWizardForm = ({
               render={id => (
                 <Field name="name">
                   {({ value, onChange, onBlur, error, valid, ref }) => {
-                    const shouldWarn = match(
-                      beneficiaryVerification.mapOk(query => query.beneficiaryVerification),
-                    )
-                      .with(
-                        AsyncData.P.Done(Result.P.Ok({ __typename: P.not("BeneficiaryMatch") })),
-                        () => true,
-                      )
-                      .otherwise(() => false);
 
                     return (
                       <LakeTextInput
@@ -318,10 +171,9 @@ export const BeneficiarySepaWizardForm = ({
                         ref={ref}
                         value={value}
                         error={error}
-                        valid={!shouldWarn && valid}
+                        valid={valid}
                         onChangeText={onChange}
                         onBlur={onBlur}
-                        warning={shouldWarn}
                       />
                     );
                   }}
@@ -334,21 +186,6 @@ export const BeneficiarySepaWizardForm = ({
               render={id => (
                 <Field name="iban">
                   {({ value, onChange, onBlur, error, valid, ref }) => {
-                    const shouldWarn = match(
-                      beneficiaryVerification.mapOk(query => query.beneficiaryVerification),
-                    )
-                      .with(
-                        AsyncData.P.Done(
-                          Result.P.Ok(
-                            P.union(
-                              { __typename: "InvalidBeneficiaryVerification" },
-                              { __typename: "BeneficiaryMismatch", accountStatus: "Inactive" },
-                            ),
-                          ),
-                        ),
-                        () => true,
-                      )
-                      .otherwise(() => false);
 
                     return (
                       <LakeTextInput
@@ -357,10 +194,9 @@ export const BeneficiarySepaWizardForm = ({
                         placeholder={t("transfer.new.iban.placeholder")}
                         value={printIbanFormat(value)}
                         error={error}
-                        valid={!shouldWarn && valid}
+                        valid={valid}
                         onChangeText={onChange}
                         onBlur={onBlur}
-                        warning={shouldWarn}
                       />
                     );
                   }}
@@ -380,8 +216,6 @@ export const BeneficiarySepaWizardForm = ({
               </>
             )}
           </Tile>
-        )}
-      </FieldsListener>
 
       <Space height={16} />
 

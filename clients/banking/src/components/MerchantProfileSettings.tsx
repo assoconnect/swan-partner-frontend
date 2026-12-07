@@ -708,10 +708,10 @@ export const MerchantProfileSettings = ({ merchantProfile, large, params, onUpda
               color="gray"
               label={t("merchantProfile.request.merchantWebsite.label")}
               render={() =>
-                merchantProfile.merchantWebsite == null ? (
+                merchantProfile.merchantWebsiteUrl == null ? (
                   UNKNOWN_VALUE
                 ) : (
-                  <LakeText color={colors.gray[900]}>{merchantProfile.merchantWebsite}</LakeText>
+                  <LakeText color={colors.gray[900]}>{merchantProfile.merchantWebsiteUrl}</LakeText>
                 )
               }
             />

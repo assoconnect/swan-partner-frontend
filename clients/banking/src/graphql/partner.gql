@@ -747,17 +747,16 @@ query AccountStatementsPage(
           closingDate
           openingDate
           createdAt
-          status
-          period
-          type {
-            __typename
-            ... on PdfStatement {
+          statusInfo {
+            status
+            ... on GeneratedStatusInfo {
               url
             }
-            ... on CsvStatement {
+            ... on VoidedStatusInfo {
               url
             }
           }
+          period
         }
       }
     }
@@ -2041,21 +2040,6 @@ query getIbanValidation($iban: IBAN!) {
   }
 }
 
-query GetBeneficiaryVerification($input: BeneficiaryVerificationInput!) {
-  beneficiaryVerification(input: $input) {
-    __typename
-    ... on BeneficiaryTypo {
-      nameSuggestion
-    }
-    ... on BeneficiaryMismatch {
-      nameSuggestion
-      accountStatus
-    }
-    ... on InvalidBeneficiaryVerification {
-      message
-    }
-  }
-}
 
 query GetAvailableAccountBalance($accountMembershipId: ID!) {
   accountMembership(id: $accountMembershipId) {
@@ -3006,7 +2990,7 @@ fragment MerchantProfile on MerchantProfile {
   }
   merchantLogoUrl
   merchantName
-  merchantWebsite
+  merchantWebsiteUrl
   productType
   statusInfo {
     status
@@ -3018,7 +3002,7 @@ fragment MerchantProfile on MerchantProfile {
     id
     status
     merchantName
-    merchantWebsite
+    merchantWebsiteUrl
     merchantLogoUrl
     productType
     expectedMonthlyPaymentVolume {

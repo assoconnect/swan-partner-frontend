@@ -3005,7 +3005,7 @@ fragment MerchantProfile on MerchantProfile {
   }
   merchantLogoUrl
   merchantName
-  merchantWebsite
+  merchantWebsiteUrl
   productType
   statusInfo {
     status
@@ -3017,7 +3017,7 @@ fragment MerchantProfile on MerchantProfile {
     id
     status
     merchantName
-    merchantWebsite
+    merchantWebsiteUrl
     merchantLogoUrl
     productType
     expectedMonthlyPaymentVolume {

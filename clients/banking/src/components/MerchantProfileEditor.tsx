@@ -55,7 +55,7 @@ export type MerchantProfileEditorState = {
   productType: ProductType;
   expectedAverageBasket: { value: string; currency: string };
   expectedMonthlyPaymentVolume: { value: string; currency: string };
-  merchantWebsite?: string;
+  merchantWebsiteUrl?: string;
   accentColor?: string;
   merchantLogo?: string;
 };
@@ -110,8 +110,8 @@ export const MerchantProfileEditor = ({ ref, merchantProfile, onSubmit }: Props)
     },
     merchantWebsite: {
       initialValue:
-        merchantProfile?.requestMerchantProfileUpdate?.merchantWebsite ??
-        merchantProfile?.merchantWebsite ??
+        merchantProfile?.requestMerchantProfileUpdate?.merchantWebsiteUrl ??
+        merchantProfile?.merchantWebsiteUrl ??
         "",
       sanitize: value => value.trim(),
       validate: toOptionalValidator(validateUrl),
@@ -173,7 +173,7 @@ export const MerchantProfileEditor = ({ ref, merchantProfile, onSubmit }: Props)
                       value: expectedMonthlyPaymentVolume,
                       currency: "EUR",
                     },
-                    merchantWebsite: emptyToUndefined(merchantWebsite),
+                    merchantWebsiteUrl: emptyToUndefined(merchantWebsite),
                     accentColor: Option.fromNullable(emptyToUndefined(accentColor))
                       .map(value => `#${value}`)
                       .toUndefined(),

@@ -10,9 +10,12 @@ import { showToast } from "@swan-io/shared-business/src/state/toasts";
 import { translateError } from "@swan-io/shared-business/src/utils/i18n";
 import { useState } from "react";
 import { P, match } from "ts-pattern";
-import { InitiateInternationalCreditTransferDocument } from "../graphql/partner";
+import {
+  InitiateInternationalCreditTransferDocument,
+  InternationalCreditTransferDisplayLanguage,
+} from "../graphql/partner";
 import { usePermissions } from "../hooks/usePermissions";
-import { Currency, t } from "../utils/i18n";
+import { Currency, locale, t } from "../utils/i18n";
 import { Router } from "../utils/routes";
 import {
   BeneficiaryInternationalWizardForm,
@@ -179,6 +182,7 @@ export const TransferInternationalWizard = ({
           .exhaustive(),
 
         internationalCreditTransferDetails: details.values,
+        language: locale.language as InternationalCreditTransferDisplayLanguage,
         consentRedirectUrl:
           window.location.origin +
           (canReadTransaction
@@ -216,7 +220,16 @@ export const TransferInternationalWizard = ({
           .exhaustive();
       })
       .tapError(error => {
-        showToast({ variant: "error", error, title: translateError(error) });
+        showToast({
+          variant: "error",
+          error,
+          title: translateError(error),
+          description: match(error)
+            .with({ __typename: "ValidationRejection" }, ({ fields }) =>
+              fields.map(({ message }) => message).join("\n"),
+            )
+            .otherwise(() => undefined),
+        });
       });
   };
 

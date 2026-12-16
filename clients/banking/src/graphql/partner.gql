@@ -2929,6 +2929,13 @@ mutation InitiateInternationalCreditTransfer($input: InitiateInternationalCredit
     ... on Rejection {
       message
     }
+    ... on ValidationRejection {
+      fields {
+        code
+        message
+        path
+      }
+    }
     ... on InitiateInternationalCreditTransferResponseSuccessPayload {
       payment {
         id

@@ -106,12 +106,12 @@ const makeRequest: MakeRequest = ({ url, headers, operationName, document, varia
         )
         .with({ data: P.select(P.nonNullable) }, data => {
           type TData = [key: string, { __typename?: string; message?: string; [k: string]: unknown }];
-          const capturedTypename = ['ForbiddenRejection', 'Rejection'];
+          const capturedTypename = ['ForbiddenRejection', 'Rejection', 'ValidationRejection'];
           const dataArray: TData[] = Object.entries(data)
           
           const rejections = dataArray.filter(([_, value]) => value != null && capturedTypename.includes(value['__typename'] as string)
            )
-           .map(([key, value]) => `${key}: ${value.__typename}, message: ${value.message}`)
+           .map(([key, value]) => `${key}: ${value.__typename}, message: ${value.message}${Array.isArray(value.fields) ? `, fields: ${JSON.stringify(value.fields)}` : ''}`)
 
           if (rejections.length > 0) {
             rejections.forEach(rejection => 
